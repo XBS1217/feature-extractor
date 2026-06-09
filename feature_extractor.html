@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feature Fragment Extractor</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --border: #dcdde1;
+            --text: #2d3436;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 2rem 1rem;
+        }
+        .container {
+            width: 100%;
+            max-width: 860px;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            padding: 2rem 2.5rem;
+            margin-bottom: 2rem;
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .section {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid var(--border);
+        }
+        .section-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 1.05rem;
+        }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            gap: 0.8rem;
+        }
+        .row label {
+            font-weight: 500;
+            width: 160px;
+            text-align: right;
+            color: var(--text);
+        }
+        .row input[type="text"],
+        .row input[type="number"],
+        .row select {
+            flex: 1;
+            min-width: 160px;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            background: white;
+        }
+        .row input:focus, .row select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+        }
+        .file-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+        .file-btn {
+            background: var(--accent);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            border: none;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .file-btn:hover { background: #2980b9; }
+        .file-name {
+            flex: 1;
+            background: white;
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #555;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .btn {
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .btn.primary {
+            background: var(--success);
+            color: white;
+        }
+        .btn.primary:hover { background: #219a52; transform: translateY(-1px); }
+        .btn.download {
+            background: #f0f0f0;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+        .btn.download:hover { background: #e0e0e0; }
+        .status-box {
+            background: #f1f2f6;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.95rem;
+            color: #2d3436;
+            margin: 1rem 0;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+        }
+        .download-area {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .hint {
+            font-size: 0.8rem;
+            color: #888;
+            margin-left: 168px;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 1.5rem; }
+            .row label { width: 100%; text-align: left; }
+            .hint { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🔬 Feature Fragment Extractor</h1>
+
+    <!-- File selection -->
+    <div class="section">
+        <div class="section-title">📂 Input Files</div>
+        <div class="row">
+            <label>MGF file:</label>
+            <div class="file-input-wrapper">
+                <input type="file" id="mgfFileInput" accept=".mgf">
+                <button class="file-btn" onclick="document.getElementById('mgfFileInput').click()">Choose file</button>
+                <span class="file-name" id="mgfFileName">No file selected</span>
+            </div>
+        </div>
+        <div class="row">
+            <label>CSV file:</label>
+            <div class="file-input-wrapper">
+                <input type="file" id="csvFileInput" accept=".csv">
+                <button class="file-btn" onclick="document.getElementById('csvFileInput').click()">Choose file</button>
+                <span class="file-name" id="csvFileName">No file selected</span>
+            </div>
+        </div>
+        <div class="row" style="color:#666; font-size:0.85rem; margin-top:0.3rem;">
+            <label></label>
+            <span>💡 CSV should contain a <b>FEATURE_ID</b> or <b>row ID</b> column (auto‑detected). Otherwise the first column is used.</span>
+        </div>
+    </div>
+
+    <!-- Parameters -->
+    <div class="section">
+        <div class="section-title">⚙️ Filter Parameters</div>
+        <div class="row">
+            <label>Fragment m/z:</label>
+            <input type="text" id="fragmentsInput" placeholder="e.g. 83.0604, 85.0760, 91.0542" style="flex:2;">
+        </div>
+        <div class="row">
+            <label>Fragment tolerance:</label>
+            <input type="number" id="fragTolerance" value="0.01" step="any" style="width:100px;">
+            <select id="fragTolUnit" style="width:80px;">
+                <option value="Da">Da</option>
+                <option value="ppm" selected>ppm</option>
+            </select>
+            <span class="hint">Use ppm for high‑res data</span>
+        </div>
+        <div class="row">
+            <label>Neutral loss (Da):</label>
+            <input type="text" id="neutralLossInput" placeholder="Optional: 18.0106, 27.9949" style="flex:2;">
+        </div>
+        <div class="row">
+            <label>Neutral loss tolerance (Da):</label>
+            <input type="number" id="nlTolerance" value="0.02" step="any" style="width:100px;">
+        </div>
+    </div>
+
+    <!-- Action -->
+    <div style="text-align: center; margin: 1.2rem 0;">
+        <button class="btn primary" id="processBtn">🚀 Start Extraction</button>
+    </div>
+
+    <!-- Status -->
+    <div class="status-box" id="statusBox">✅ Ready. Please select input files and set parameters.</div>
+
+    <!-- Downloads -->
+    <div class="download-area" id="downloadArea" style="display: none;">
+        <button class="btn download" id="downloadMgfBtn">💾 Download filtered MGF</button>
+        <button class="btn download" id="downloadCsvBtn">📊 Download filtered CSV</button>
+    </div>
+</div>
+
+<script>
+    (() => {
+        // DOM elements
+        const mgfFileInput = document.getElementById('mgfFileInput');
+        const csvFileInput = document.getElementById('csvFileInput');
+        const mgfFileName = document.getElementById('mgfFileName');
+        const csvFileName = document.getElementById('csvFileName');
+        const fragmentsInput = document.getElementById('fragmentsInput');
+        const fragTolerance = document.getElementById('fragTolerance');
+        const fragTolUnit = document.getElementById('fragTolUnit');
+        const neutralLossInput = document.getElementById('neutralLossInput');
+        const nlTolerance = document.getElementById('nlTolerance');
+        const processBtn = document.getElementById('processBtn');
+        const statusBox = document.getElementById('statusBox');
+        const downloadArea = document.getElementById('downloadArea');
+        const downloadMgfBtn = document.getElementById('downloadMgfBtn');
+        const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+
+        // Internal state
+        let mgfSpectra = [];
+        let csvHeader = '';
+        let csvIdMap = new Map();
+        let filteredMgfText = '';
+        let filteredCsvText = '';
+        let originalCount = 0;
+        let retainedCount = 0;
+        let inputMgfBase = '';
+        let inputCsvBase = '';
+
+        function setStatus(msg, isError = false) {
+            statusBox.textContent = msg;
+            statusBox.style.color = isError ? '#e74c3c' : '#2d3436';
+            statusBox.style.fontWeight = isError ? '500' : 'normal';
+        }
+
+        function parseValueList(str) {
+            if (!str.trim()) return [];
+            const parts = str.split(/[,;\s]+/).filter(p => p.trim());
+            const nums = parts.map(Number);
+            if (nums.some(isNaN)) throw new Error('List contains invalid number(s)');
+            return nums;
+        }
+
+        function extractMeta(blockText) {
+            let featureId = null;
+            let pepmass = null;
+            const lines = blockText.split(/\r?\n/);
+            for (let line of lines) {
+                const trimmed = line.trim();
+                if (/^FEATURE_ID=/i.test(trimmed)) {
+                    featureId = trimmed.split('=')[1].trim();
+                } else if (/^PEPMASS=/i.test(trimmed)) {
+                    const valPart = trimmed.split('=')[1].trim();
+                    const mzMatch = valPart.match(/[\d.]+/);
+                    if (mzMatch) pepmass = parseFloat(mzMatch[0]);
+                }
+            }
+            return { featureId, pepmass };
+        }
+
+        function parseMGF(text) {
+            const spectra = [];
+            const lines = text.split(/\r?\n/);
+            let blockLines = [];
+            let inIons = false;
+            for (let line of lines) {
+                if (/^BEGIN IONS/i.test(line.trim())) {
+                    inIons = true;
+                    blockLines = [line];
+                } else if (/^END IONS/i.test(line.trim())) {
+                    if (inIons) {
+                        blockLines.push(line);
+                        const blockText = blockLines.join('\n');
+                        const { featureId, pepmass } = extractMeta(blockText);
+                        if (!featureId) {
+                            throw new Error('Each MGF spectrum must contain a FEATURE_ID line.');
+                        }
+                        spectra.push({ text: blockText, featureId: String(featureId), pepmass });
+                        inIons = false;
+                        blockLines = [];
+                    }
+                } else if (inIons) {
+                    blockLines.push(line);
+                }
+            }
+            return spectra;
+        }
+
+        function getPeakLines(blockText) {
+            const lines = blockText.split(/\r?\n/);
+            const peaks = [];
+            let inPeaks = false;
+            for (let line of lines) {
+                const upper = line.trim().toUpperCase();
+                if (upper === 'BEGIN IONS') { inPeaks = true; continue; }
+                if (upper === 'END IONS') break;
+                if (inPeaks && line.trim() && !/^[A-Z]/i.test(line.trim())) {
+                    peaks.push(line);
+                }
+            }
+            return peaks;
+        }
+
+        function hasFeatureFragment(peakLines, frags, tol, unit) {
+            for (let line of peakLines) {
+                const parts = line.trim().split(/\s+/);
+                if (parts.length >= 1) {
+                    const mz = parseFloat(parts[0]);
+                    if (!isNaN(mz)) {
+                        for (let f of frags) {
+                            if (unit === 'Da') {
+                                if (Math.abs(mz - f) <= tol) return true;
+                            } else {
+                                if (f === 0) continue;
+                                if (Math.abs(mz - f) / f * 1e6 <= tol) return true;
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        function hasNeutralLoss(peakLines, pepmass, nlList, nlTol) {
+            if (pepmass === null || pepmass === undefined || isNaN(pepmass)) return false;
+            for (let line of peakLines) {
+                const parts = line.trim().split(/\s+/);
+                if (parts.length >= 1) {
+                    const fragMz = parseFloat(parts[0]);
+                    if (!isNaN(fragMz)) {
+                        const loss = pepmass - fragMz;
+                        for (let nl of nlList) {
+                            if (Math.abs(loss - nl) <= nlTol) return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        function findIdColumnIndex(headers) {
+            const candidates = ['FEATURE_ID', 'feature_id', 'Feature ID', 'row ID', 'row_id', 'ID', 'id'];
+            for (let cand of candidates) {
+                const idx = headers.findIndex(h => h.trim().toLowerCase() === cand.toLowerCase());
+                if (idx !== -1) return idx;
+            }
+            return 0;
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (inQuotes) {
+                    if (ch === '"') {
+                        if (i + 1 < line.length && line[i + 1] === '"') {
+                            current += '"';
+                            i++;
+                        } else {
+                            inQuotes = false;
+                        }
+                    } else {
+                        current += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        result.push(current.trim());
+                        current = '';
+                    } else {
+                        current += ch;
+                    }
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function parseCSV(text) {
+            const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+            if (lines.length < 2) throw new Error('CSV must contain at least a header and one data row');
+            const headerLine = lines[0];
+            const headers = parseCSVLine(headerLine);
+            const idColIdx = findIdColumnIndex(headers);
+            const map = new Map();
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseCSVLine(lines[i]);
+                if (values.length > idColIdx) {
+                    const idVal = String(values[idColIdx]).trim();
+                    map.set(idVal, lines[i]);
+                }
+            }
+            return { headers, headerLine, idColIdx, map };
+        }
+
+        function getBaseName(fileName) {
+            const dotIndex = fileName.lastIndexOf('.');
+            return dotIndex > 0 ? fileName.substring(0, dotIndex) : fileName;
+        }
+
+        mgfFileInput.addEventListener('change', () => {
+            const file = mgfFileInput.files[0];
+            mgfFileName.textContent = file ? file.name : 'No file selected';
+            if (file) inputMgfBase = getBaseName(file.name);
+            resetOutput();
+        });
+
+        csvFileInput.addEventListener('change', () => {
+            const file = csvFileInput.files[0];
+            csvFileName.textContent = file ? file.name : 'No file selected';
+            if (file) inputCsvBase = getBaseName(file.name);
+            resetOutput();
+        });
+
+        function resetOutput() {
+            filteredMgfText = '';
+            filteredCsvText = '';
+            downloadArea.style.display = 'none';
+            mgfSpectra = [];
+            csvHeader = '';
+            csvIdMap.clear();
+        }
+
+        processBtn.addEventListener('click', async () => {
+            resetOutput();
+            const mgfFile = mgfFileInput.files[0];
+            const csvFile = csvFileInput.files[0];
+            if (!mgfFile || !csvFile) {
+                setStatus('Please select both MGF and CSV files.', true);
+                return;
+            }
+
+            let frags, nlList;
+            try {
+                frags = parseValueList(fragmentsInput.value);
+                nlList = parseValueList(neutralLossInput.value);
+                if (frags.length === 0 && nlList.length === 0) {
+                    throw new Error('Enter at least one fragment m/z or neutral loss value.');
+                }
+            } catch (e) {
+                setStatus('Parameter error: ' + e.message, true);
+                return;
+            }
+            const fTol = parseFloat(fragTolerance.value);
+            const fUnit = fragTolUnit.value;
+            const nlTol = parseFloat(nlTolerance.value);
+            if (isNaN(fTol) || isNaN(nlTol)) {
+                setStatus('Tolerance values must be numbers.', true);
+                return;
+            }
+
+            setStatus('Reading files...');
+
+            let mgfText;
+            try {
+                mgfText = await mgfFile.text();
+                mgfSpectra = parseMGF(mgfText);
+                originalCount = mgfSpectra.length;
+                if (originalCount === 0) throw new Error('No spectra found in MGF.');
+            } catch (e) {
+                setStatus('MGF parse error: ' + e.message, true);
+                return;
+            }
+
+            let csvText;
+            try {
+                csvText = await csvFile.text();
+                const parsed = parseCSV(csvText);
+                csvHeader = parsed.headerLine;
+                csvIdMap = parsed.map;
+            } catch (e) {
+                setStatus('CSV parse error: ' + e.message, true);
+                return;
+            }
+
+            setStatus('Filtering spectra...');
+            const retainedSpectra = [];
+            const retainedIds = new Set();
+
+            for (let spec of mgfSpectra) {
+                const peakLines = getPeakLines(spec.text);
+                let keep = false;
+                if (frags.length > 0 && hasFeatureFragment(peakLines, frags, fTol, fUnit)) keep = true;
+                if (!keep && nlList.length > 0 && hasNeutralLoss(peakLines, spec.pepmass, nlList, nlTol)) keep = true;
+                if (keep) {
+                    retainedSpectra.push(spec);
+                    retainedIds.add(spec.featureId);
+                }
+            }
+
+            retainedCount = retainedSpectra.length;
+            filteredMgfText = retainedSpectra.map(s => s.text).join('\n');
+
+            const allCsvLines = csvText.split(/\r?\n/).filter(l => l.trim() !== '');
+            const csvRows = [csvHeader];
+            let csvMatchCount = 0;
+            if (allCsvLines.length > 1) {
+                const idIdx = findIdColumnIndex(parseCSVLine(allCsvLines[0]));
+                for (let i = 1; i < allCsvLines.length; i++) {
+                    const values = parseCSVLine(allCsvLines[i]);
+                    if (values.length > idIdx) {
+                        const idVal = String(values[idIdx]).trim();
+                        if (retainedIds.has(idVal)) {
+                            csvRows.push(allCsvLines[i]);
+                            csvMatchCount++;
+                        }
+                    }
+                }
+            }
+            filteredCsvText = csvRows.join('\n');
+
+            const deleted = originalCount - retainedCount;
+            setStatus(`✅ Done. Total spectra: ${originalCount}, retained: ${retainedCount}, deleted: ${deleted}. CSV rows retained: ${csvMatchCount}.`);
+            if (retainedCount === 0) {
+                setStatus('⚠️ No spectrum matched the criteria. Adjust parameters.', true);
+            } else {
+                downloadArea.style.display = 'flex';
+            }
+        });
+
+        function downloadFile(content, defaultFilename) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = defaultFilename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        downloadMgfBtn.addEventListener('click', () => {
+            if (!filteredMgfText) {
+                alert('No filtered MGF data available.');
+                return;
+            }
+            const filename = (inputMgfBase || 'filtered') + '_filtered.mgf';
+            downloadFile(filteredMgfText, filename);
+        });
+
+        downloadCsvBtn.addEventListener('click', () => {
+            if (!filteredCsvText) {
+                alert('No filtered CSV data available.');
+                return;
+            }
+            const filename = (inputCsvBase || 'filtered') + '_filtered.csv';
+            downloadFile(filteredCsvText, filename);
+        });
+
+        setStatus('✅ Ready. Please select input files and set parameters.');
+    })();
+</script>
+</body>
+</html>
